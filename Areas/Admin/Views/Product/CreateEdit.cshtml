@@ -1,0 +1,139 @@
+@model ECommerceApp.ViewModels.ProductViewModel
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Product" : "New Product";
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h4 class="mb-0">@ViewData["Title"]</h4>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    @if (isEdit) { <input asp-for="Id" type="hidden" /> }
+
+    <div class="row g-4">
+        <!-- Left column -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-transparent fw-semibold">Product Info</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Images -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">Images</div>
+                <div class="card-body">
+                    @if (Model.ExistingImages.Any())
+                    {
+                        <div class="row g-2 mb-3">
+                            @foreach (var img in Model.ExistingImages)
+                            {
+                                <div class="col-3">
+                                    <div class="position-relative border rounded overflow-hidden" style="aspect-ratio:1">
+                                        <img src="@img.ImageUrl" class="w-100 h-100 object-fit-cover" alt="product image" />
+                                        @if (img.IsMain)
+                                        {
+                                            <span class="position-absolute top-0 start-0 badge bg-success m-1">Main</span>
+                                        }
+                                        <div class="position-absolute bottom-0 start-0 end-0 d-flex gap-1 p-1 bg-dark bg-opacity-50">
+                                            @if (!img.IsMain)
+                                            {
+                                                <form asp-action="SetMainImage" method="post" class="flex-grow-1">
+                                                    <input type="hidden" name="id" value="@img.Id" />
+                                                    <input type="hidden" name="productId" value="@Model.Id" />
+                                                    <button type="submit" class="btn btn-xs btn-light w-100" style="font-size:.65rem">Set Main</button>
+                                                </form>
+                                            }
+                                            <form asp-action="DeleteImage" method="post"
+                                                  onsubmit="return confirm('Delete this image?')">
+                                                <input type="hidden" name="id" value="@img.Id" />
+                                                <input type="hidden" name="productId" value="@Model.Id" />
+                                                <button type="submit" class="btn btn-xs btn-danger" style="font-size:.65rem">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    <div>
+                        <label asp-for="NewImages" class="form-label">
+                            @(Model.ExistingImages.Any() ? "Add More Images" : "Upload Images")
+                        </label>
+                        <input asp-for="NewImages" type="file" class="form-control" multiple accept="image/*" />
+                        <div class="form-text">First image becomes the main image if none exist. JPG/PNG/WEBP recommended.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-transparent fw-semibold">Pricing & Stock</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Price" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="Price" class="form-control" />
+                        </div>
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="StockQuantity" class="form-label"></label>
+                        <input asp-for="StockQuantity" class="form-control" />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-transparent fw-semibold">Category</div>
+                <div class="card-body">
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                        <option value="">— Select category —</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-transparent fw-semibold">Status</div>
+                <div class="card-body">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" role="switch" />
+                        <label asp-for="IsActive" class="form-check-label">Active (visible in store)</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>@(isEdit ? "Save Changes" : "Create Product")
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
